@@ -16,8 +16,70 @@ const menuCloseButtons = document.querySelectorAll("[data-menu-close]");
 const profileMenuButton = document.querySelector("#profile-menu-button");
 const profileDropdown = document.querySelector("#profile-dropdown");
 const profileMenuFeedback = document.querySelector(".profile-menu-feedback");
+const backToTopButton = document.querySelector("[data-back-to-top]");
 const signupForm = document.querySelector('[data-auth-form="signup"]');
 const usernameForm = document.querySelector('[data-auth-form="username"]');
+let backToTopAnimationFrame = 0;
+let scrollBehaviorBeforeBackToTop = "";
+
+function updateBackToTopVisibility() {
+  backToTopButton.hidden = window.scrollY < 300;
+}
+
+function cancelBackToTopAnimation() {
+  if (!backToTopAnimationFrame) {
+    return;
+  }
+
+  window.cancelAnimationFrame(backToTopAnimationFrame);
+  backToTopAnimationFrame = 0;
+  document.documentElement.style.scrollBehavior = scrollBehaviorBeforeBackToTop;
+}
+
+window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+updateBackToTopVisibility();
+
+backToTopButton.addEventListener("click", () => {
+  cancelBackToTopAnimation();
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+
+  const startY = window.scrollY;
+  const duration = Math.min(2400, Math.max(900, startY * 0.5));
+  const startTime = performance.now();
+  scrollBehaviorBeforeBackToTop = document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior = "auto";
+
+  function animateToTop(currentTime) {
+    const progress = Math.min((currentTime - startTime) / duration, 1);
+    const easedProgress = progress < 0.5
+      ? 4 * progress ** 3
+      : 1 - ((-2 * progress + 2) ** 3) / 2;
+
+    window.scrollTo(0, startY * (1 - easedProgress));
+
+    if (progress < 1) {
+      backToTopAnimationFrame = window.requestAnimationFrame(animateToTop);
+      return;
+    }
+
+    backToTopAnimationFrame = 0;
+    document.documentElement.style.scrollBehavior = scrollBehaviorBeforeBackToTop;
+  }
+
+  backToTopAnimationFrame = window.requestAnimationFrame(animateToTop);
+});
+
+window.addEventListener("wheel", cancelBackToTopAnimation, { passive: true });
+window.addEventListener("touchstart", cancelBackToTopAnimation, { passive: true });
+window.addEventListener("keydown", (event) => {
+  if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) {
+    cancelBackToTopAnimation();
+  }
+});
 
 function setLoggedIn(isLoggedIn) {
   document.body.dataset.authenticated = String(isLoggedIn);

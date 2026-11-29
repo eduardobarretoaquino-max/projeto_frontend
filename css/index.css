@@ -1339,6 +1339,43 @@ body[data-theme="home"] .account-platform {
   max-width: 640px;
 }
 
+.back-to-top {
+  position: fixed;
+  z-index: 3;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--accent-border);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 6px 18px rgba(32, 40, 45, 0.18);
+  color: var(--accent-contrast);
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.back-to-top[hidden] {
+  display: none;
+}
+
+.back-to-top:hover {
+  transform: translateY(-2px);
+  background: var(--accent-hover);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.back-to-top svg {
+  width: 21px;
+  height: 21px;
+}
+
 @media (max-width: 1000px) {
   .page-content,
   .topbar {
@@ -1409,6 +1446,11 @@ body[data-theme="home"] .account-platform {
   .topbar {
     height: 58px;
     padding: 0 18px;
+  }
+
+  .back-to-top {
+    right: 18px;
+    bottom: 18px;
   }
 
   .page-content {
