@@ -19,6 +19,11 @@ const profileMenuFeedback = document.querySelector(".profile-menu-feedback");
 const backToTopButton = document.querySelector("[data-back-to-top]");
 const signupForm = document.querySelector('[data-auth-form="signup"]');
 const usernameForm = document.querySelector('[data-auth-form="username"]');
+const netflixRoom = document.querySelector("#sala-netflix");
+const netflixLinkForm = document.querySelector("#netflix-link-form");
+const netflixUrlInput = document.querySelector("#netflix-url");
+const netflixInviteButton = document.querySelector("#netflix-invite-button");
+const netflixInviteFeedback = document.querySelector("#netflix-invite-feedback");
 let backToTopAnimationFrame = 0;
 let scrollBehaviorBeforeBackToTop = "";
 
@@ -116,6 +121,7 @@ function setAuthView(viewName, focusFirstInput) {
 
 function resetHome() {
   document.body.dataset.theme = "home";
+  netflixRoom.hidden = true;
   themeButtons.forEach((button) => {
     button.classList.remove("active");
     button.setAttribute("aria-pressed", "false");
@@ -125,7 +131,7 @@ function resetHome() {
   breadcrumbDivider.hidden = true;
   breadcrumbCurrent.textContent = "";
   breadcrumbCurrent.hidden = true;
-  themeColor.setAttribute("content", "#f4f0ea");
+  themeColor.setAttribute("content", "#f4f1fa");
 }
 
 function validateField(input) {
@@ -227,9 +233,15 @@ profileMenuButton.addEventListener("click", () => {
 themeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const theme = button.dataset.themeChoice;
-    const platform = theme === "spotify" ? "Spotify" : "YouTube";
+
+const platform = {
+  youtube: "YouTube",
+  spotify: "Spotify",
+  netflix: "Netflix"
+}[theme];
 
     document.body.dataset.theme = theme;
+    netflixRoom.hidden = theme !== "netflix";
     themeButtons.forEach((option) => {
       const isSelected = option === button;
       option.classList.toggle("active", isSelected);
@@ -241,20 +253,66 @@ themeButtons.forEach((button) => {
     breadcrumbDivider.hidden = false;
     breadcrumbCurrent.textContent = platform;
     breadcrumbCurrent.hidden = false;
-    themeColor.setAttribute(
-      "content",
-      theme === "spotify" ? "#edf5ef" : "#f1f3f5",
-    );
+    themeColor.setAttribute("content", "#f4f1fa");
 
     setMenuOpen(false);
     menuToggle.focus({ preventScroll: true });
   });
 });
+/* ========================================
+   FUNCIONALIDADE: ABRIR NETFLIX
+======================================== */
 
-document.querySelectorAll("[data-auth-open]").forEach((button) => {
-  button.addEventListener("click", () => {
-    setAuthView(button.dataset.authOpen, true);
-  });
+netflixLinkForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const link = netflixUrlInput.value.trim();
+
+  let contentUrl;
+
+  try {
+    contentUrl = new URL(link);
+  } catch {
+    alert("Digite um link válido da Netflix.");
+    return;
+  }
+
+  const isNetflix =
+    contentUrl.protocol === "https:" &&
+    ["netflix.com", "www.netflix.com"].includes(
+      contentUrl.hostname
+    );
+
+  if (!isNetflix) {
+    alert("Digite um endereço oficial da Netflix.");
+    return;
+  }
+
+  window.open(contentUrl.href, "_blank", "noopener,noreferrer");
+});
+/* ========================================
+   FUNCIONALIDADE: COPIAR CONVITE
+======================================== */
+
+netflixInviteButton.addEventListener("click", async () => {
+  const inviteUrl = new URL(window.location.href);
+
+  inviteUrl.searchParams.set("plataforma", "netflix");
+  inviteUrl.hash = "sala-netflix";
+
+  const invitation =
+    `Vamos assistir juntos pelo JUNTO!\n\n` +
+    `Acesse nossa sala Netflix:\n${inviteUrl.href}`;
+
+  try {
+    await navigator.clipboard.writeText(invitation);
+
+    netflixInviteFeedback.textContent =
+      "Convite copiado! Agora é só compartilhar com seus amigos.";
+  } catch {
+    netflixInviteFeedback.textContent =
+      "Não foi possível copiar automaticamente. Verifique a permissão do navegador.";
+  }
 });
 
 signupForm.addEventListener("submit", (event) => {
@@ -332,3 +390,18 @@ document.querySelectorAll("[data-account-action]").forEach((button) => {
     accountSection.scrollIntoView({ behavior, block: "start" });
   });
 });
+/* ========================================
+   ABRIR SALA NETFLIX PELO CONVITE
+======================================== */
+
+const inviteParams = new URLSearchParams(window.location.search);
+
+if (inviteParams.get("plataforma") === "netflix") {
+  const netflixButton = document.querySelector(
+    '[data-theme-choice="netflix"]'
+  );
+
+  if (netflixButton) {
+    netflixButton.click();
+  }
+}

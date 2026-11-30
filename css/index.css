@@ -1,53 +1,51 @@
 :root {
   color-scheme: light;
-  --page: #f4f0ea;
+
+  /* Cores principais do JUNTO */
+  --page: #f4f1fa;
   --sidebar: #ffffff;
   --surface: #ffffff;
-  --surface-raised: #ede7df;
-  --line: rgba(55, 45, 36, 0.12);
-  --text: #2b2825;
-  --muted: #716961;
+  --surface-raised: #eee8f7;
+  --line: rgba(69, 48, 105, 0.13);
+
+  /* Textos */
+  --text: #292238;
+  --muted: #716a80;
+
+  /* Cores das plataformas */
   --youtube: #ff3434;
   --spotify: #1ed760;
-  --accent: #89664f;
-  --accent-hover: #70513e;
-  --accent-soft: rgba(137, 102, 79, 0.1);
-  --accent-border: rgba(137, 102, 79, 0.2);
-  --subtle: #ede7df;
+
+  /* Identidade própria */
+  --accent: #8055d9;
+  --accent-hover: #6942bd;
+  --accent-soft: rgba(128, 85, 217, 0.10);
+  --accent-border: rgba(128, 85, 217, 0.23);
+
+  --subtle: #eee8f7;
   --accent-contrast: #ffffff;
+
   --font-display: "Space Grotesk", sans-serif;
   --font-body: "DM Sans", sans-serif;
 }
 
-body[data-theme="youtube"] {
-  --page: #f1f3f5;
-  --sidebar: #ffffff;
-  --surface: #ffffff;
-  --surface-raised: #eaedef;
-  --line: rgba(36, 45, 54, 0.11);
-  --text: #202428;
-  --muted: #636c73;
-  --accent: #e62117;
-  --accent-hover: #c91b13;
-  --accent-soft: rgba(230, 33, 23, 0.09);
-  --accent-border: rgba(230, 33, 23, 0.16);
-  --subtle: #e9edef;
-  --accent-contrast: #ffffff;
-}
-
+body[data-theme="youtube"],
 body[data-theme="spotify"] {
-  --page: #edf5ef;
+  --page: #f4f1fa;
   --sidebar: #ffffff;
   --surface: #ffffff;
-  --surface-raised: #e4efe6;
-  --line: rgba(25, 68, 38, 0.11);
-  --text: #1e2b21;
-  --muted: #627366;
-  --accent: #168a43;
-  --accent-hover: #106e34;
-  --accent-soft: rgba(30, 180, 77, 0.11);
-  --accent-border: rgba(30, 150, 65, 0.2);
-  --subtle: #e4efe6;
+  --surface-raised: #eee8f7;
+  --line: rgba(69, 48, 105, 0.13);
+
+  --text: #292238;
+  --muted: #716a80;
+
+  --accent: #8055d9;
+  --accent-hover: #6942bd;
+  --accent-soft: rgba(128, 85, 217, 0.10);
+  --accent-border: rgba(128, 85, 217, 0.23);
+
+  --subtle: #eee8f7;
   --accent-contrast: #ffffff;
 }
 
@@ -1514,4 +1512,299 @@ body[data-theme="home"] .account-platform {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+.hero {
+  --text: #ffffff;
+  --muted: #d0c8e0;
+  --surface-raised: #39304d;
+  --accent: #a98af0;
+  --accent-hover: #9270df;
+  --accent-border: rgba(169, 138, 240, 0.30);
+
+  padding-inline: 30px;
+  border-radius: 16px;
+  background: #211b35;
+  border-bottom: none;
+}
+
+.hero .eyebrow {
+  color: #d0c8e0;
+}
+
+.hero .hero-description {
+  color: #d0c8e0;
+}
+
+.hero .hero-social-proof {
+  color: #d0c8e0;
+}
+
+.hero .hero-social-proof strong {
+  color: #ffffff;
+}
+
+.hero .art-sun {
+  background: radial-gradient(
+    circle at 38% 34%,
+    #ffffff 0,
+    #d8c9f5 55%,
+    #8055d9 100%
+  );
+}
+/* Ícone da Netflix no menu JUNTO */
+.netflix-icon {
+  color: #e50914;
+}
+
+.netflix-mark {
+  font-family: Arial, sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+/* ========================================
+   SALA NETFLIX - IDENTIDADE VISUAL JUNTO
+======================================== */
+
+.netflix-room[hidden] {
+  display: none !important;
+}
+
+.netflix-room {
+  margin: 40px 0;
+  padding: 32px;
+  border-radius: 18px;
+  background: #211b35;
+  color: #ffffff;
+}
+
+.netflix-room .room-header {
+  margin-bottom: 28px;
+}
+
+.netflix-room .eyebrow {
+  color: #a98af0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.netflix-room .room-header h2 {
+  margin: 10px 0;
+  color: #ffffff;
+  font-size: clamp(26px, 4vw, 36px);
+}
+
+.netflix-room .room-header p {
+  color: #d0c8e0;
+}
+
+.netflix-room .room-panel {
+  padding: 28px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #292238;
+}
+
+.netflix-room .room-panel h3 {
+  margin-bottom: 10px;
+  color: #292238;
+}
+
+.netflix-room #netflix-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.netflix-room #netflix-link-form label {
+  color: #292238;
+  font-weight: 600;
+}
+
+.netflix-room #netflix-url {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #d9d1e5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #292238;
+  font: inherit;
+}
+
+.netflix-room #netflix-url:focus {
+  outline: 3px solid rgba(128, 85, 217, 0.25);
+  border-color: #8055d9;
+}
+
+.netflix-room #netflix-link-form button,
+.netflix-room #netflix-invite-button {
+  min-height: 46px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #8055d9;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.netflix-room #netflix-link-form button:hover,
+.netflix-room #netflix-invite-button:hover {
+  background: #6942bd;
+}
+
+.netflix-room #netflix-link-form button:focus-visible,
+.netflix-room #netflix-invite-button:focus-visible {
+  outline: 3px solid #a98af0;
+  outline-offset: 3px;
+}
+
+.netflix-room .room-info,
+.netflix-room .room-invite {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e8e2ef;
+}
+
+.netflix-room .room-info p,
+.netflix-room .room-invite p {
+  color: #716a80;
+  line-height: 1.6;
+}
+
+.netflix-room #netflix-invite-feedback {
+  margin-top: 12px;
+  color: #6942bd;
+  font-weight: 600;
+}
+
+/* Ajustes para telas pequenas */
+@media (max-width: 600px) {
+  .netflix-room {
+    margin: 24px 0;
+    padding: 18px;
+  }
+
+  .netflix-room .room-panel {
+    padding: 18px;
+  }
+
+  .netflix-room #netflix-link-form button,
+  .netflix-room #netflix-invite-button {
+    width: 100%;
+  }
+/* ========================================
+   RESPONSIVIDADE - AJUSTES FINAIS JUNTO
+======================================== */
+
+@media (max-width: 600px) {
+  /* Cartões das plataformas em uma coluna */
+  .platform-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .platform-card {
+    min-height: 190px;
+  }
+
+  /* Cabeçalho das seções */
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section-aside {
+    flex-wrap: wrap;
+  }
+
+  /* Área de explicação */
+  .how-it-works {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .how-steps {
+    width: 100%;
+    margin-left: 28px;
+  }
+
+  /* Barra superior */
+  .breadcrumb {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .topbar-link {
+    font-size: 12px;
+  }
+
+  /* Botão principal */
+  .primary-button {
+    min-height: 46px;
+  }
+
+  /* Sala Netflix */
+  .netflix-room {
+    width: 100%;
+    padding: 18px;
+  }
+
+  .netflix-room .room-panel {
+    padding: 18px;
+  }
+}
+
+/* Celulares menores */
+@media (max-width: 380px) {
+  .topbar {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .topbar-start {
+    gap: 9px;
+  }
+
+  .breadcrumb {
+    font-size: 11px;
+  }
+
+  .page-content {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .hero {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .hero h1 {
+    font-size: 42px;
+    letter-spacing: -3px;
+  }
+
+  .hero-social-proof {
+    flex-wrap: wrap;
+  }
+
+  .auth-panel {
+    padding: 20px 15px;
+  }
+
+  .netflix-room {
+    padding: 14px;
+  }
+
+  .netflix-room .room-panel {
+    padding: 14px;
+  }
+}
 }

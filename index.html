@@ -50,6 +50,19 @@
           <span class="nav-label">Spotify</span>
           <span class="active-dot" aria-hidden="true"></span>
         </button>
+        <button
+          class="nav-link netflix-link"
+          type="button"
+          data-theme-choice="netflix"
+          aria-label="Netflix"
+          aria-pressed="false"
+>
+  <span class="nav-icon netflix-icon" aria-hidden="true">
+    <span class="netflix-mark">N</span>
+  </span>
+  <span class="nav-label">Netflix</span>
+  <span class="active-dot" aria-hidden="true"></span>
+</button>
       </nav>
 
       <div class="sidebar-note">
@@ -95,7 +108,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-dot"></span> A DISTÂNCIA, MAS JUNTOS</p>
           <h1 id="hero-title">Sua sala.<br>Sua galera<span class="hero-period">.</span></h1>
-          <p class="hero-description">Crie uma sala, sincronize vídeos do YouTube ou músicas do Spotify e convide sua galera para curtir junto.</p>
+          <p class="hero-description">Crie uma sala, escolha o que assistir ou ouvir e convide sua galera para curtir junto.</p>
           <a class="primary-button" href="#conta">
             <span id="create-party-label">Começar uma watch party</span>
             <span class="button-arrow" aria-hidden="true">↗</span>
@@ -260,6 +273,41 @@
           <p class="auth-footnote">Ao continuar, você concorda com nossos termos de uso e política de privacidade.</p>
         </div>
       </section>
+      <section class="netflix-room" id="sala-netflix" hidden aria-labelledby="netflix-room-title">
+        <div class="room-header">
+          <p class="eyebrow">SUA EXPERIÊNCIA JUNTO</p>
+          <h2 id="netflix-room-title">Sua sala Netflix</h2>
+          <p>Convide sua galera e aproveitem o momento juntos.</p>
+        </div>
+
+        <div class="room-panel">
+          <form id="netflix-link-form">
+          <label for="netflix-url">Link do conteúdo na Netflix</label>
+          <input
+            type="url"
+            id="netflix-url"
+            name="netflix-url"
+            placeholder="https://www.netflix.com/..."
+            required
+      >
+      <button type="submit">Abrir Netflix ↗</button>
+    </form>
+
+    <div class="room-info">
+      <h3>Participantes</h3>
+      <p id="netflix-participants">Você está nesta sala.</p>
+    </div>
+
+    <div class="room-invite">
+      <h3>Convide sua galera</h3>
+      <p>Compartilhe o convite para chamar seus amigos.</p>
+      <button type="button" id="netflix-invite-button">
+        Copiar convite
+      </button>
+      <p id="netflix-invite-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
       <footer class="page-footer">
         <span>Para acessar watch parties de serviços pagos, como Spotify, é necessária uma conta oficial do serviço.</span>
         <span>© JUNTO. TODOS OS DIREITOS RESERVADOS.</span>
