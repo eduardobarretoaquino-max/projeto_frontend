@@ -2263,6 +2263,7 @@ body[data-theme="netflix"] .hero .art-sun {
   .netflix-room #netflix-invite-button {
     width: 100%;
   }
+}
 /* ========================================
    RESPONSIVIDADE - AJUSTES FINAIS JUNTO
 ======================================== */
@@ -2380,4 +2381,39 @@ body[data-theme="netflix"] .hero .art-sun {
     padding: 14px;
   }
 }
+
+/* Alterna as bases clara e escura sem alterar as cores das plataformas. */
+@media (prefers-color-scheme: dark) {
+  body[data-theme="home"] {
+    --page: #1d1928;
+    --sidebar: #241f31;
+    --surface: #2a2438;
+    --surface-raised: #332c43;
+    --line: rgba(235, 228, 248, 0.14);
+    --text: #f7f4fc;
+    --muted: #c9c1d6;
+    --placeholder: #c9c1d6;
+  }
+
+  body[data-theme="home"] .hero {
+    background: #211b35;
+  }
+}
+
+/* Garante contraste real no conteúdo principal da página inicial. */
+body[data-theme="home"] .hero h1,
+body[data-theme="home"] .hero .hero-description,
+body[data-theme="home"] .hero .eyebrow,
+body[data-theme="home"] .hero .hero-social-proof {
+  color: #ffffff;
+}
+
+body[data-theme="home"] .hero .hero-description,
+body[data-theme="home"] .hero .eyebrow,
+body[data-theme="home"] .hero .hero-social-proof {
+  color: #ddd5eb;
+}
+
+body[data-theme="home"] .hero .hero-social-proof strong {
+  color: #ffffff;
 }
