@@ -8,10 +8,15 @@ const breadcrumbHome = document.querySelector("#breadcrumb-home");
 const createPartyLabel = document.querySelector("#create-party-label");
 const topbarAccountLabel = document.querySelector("#topbar-account-label");
 const topbarAccountLink = document.querySelector("#topbar-account-link");
+const testLoginButton = document.querySelector("[data-test-login]");
+const testLoginFeedback = document.querySelector("[data-test-login-feedback]");
 const authPlatformNote = document.querySelector("#auth-platform-note");
 const authViews = document.querySelectorAll("[data-auth-view]");
 const loggedInView = document.querySelector("[data-logged-in-view]");
 const loggedInUsername = document.querySelector("[data-logged-in-username]");
+const loggedInSubtitle = document.querySelector("[data-logged-in-subtitle]");
+const loggedInPlatformPicker = document.querySelector("[data-logged-in-platform-picker]");
+const partyFootnote = document.querySelector("[data-party-footnote]");
 const authFootnote = document.querySelector("[data-auth-footnote]");
 const sidebar = document.querySelector("#sidebar");
 const sidebarBrand = sidebar.querySelector(".brand");
@@ -39,8 +44,19 @@ const createdEmail = document.querySelector("[data-created-email]");
 const accountSettingsDialog = document.querySelector("#account-settings-dialog");
 const accountProfileForm = document.querySelector("[data-account-profile-form]");
 const accountPasswordForm = document.querySelector("[data-account-password-form]");
+const platformNavButtons = new Map(
+  Array.from(document.querySelectorAll("#sidebar [data-theme-choice]"), (button) => [
+    button.dataset.themeChoice,
+    button,
+  ]),
+);
 let pendingSignup = null;
 let accountSettingsEmail = "";
+const testAccount = {
+  email: "teste@teste.com",
+  password: "12345678",
+  username: "teste",
+};
 let backToTopAnimationFrame = 0;
 let scrollBehaviorBeforeBackToTop = "";
 
@@ -70,7 +86,7 @@ backToTopButton.addEventListener("click", () => {
   }
 
   const startY = window.scrollY;
-  const duration = Math.min(2400, Math.max(900, startY * 0.5));
+  const duration = Math.min(800, Math.max(400, startY * 0.2));
   const startTime = performance.now();
   scrollBehaviorBeforeBackToTop = document.documentElement.style.scrollBehavior;
   document.documentElement.style.scrollBehavior = "auto";
@@ -106,6 +122,11 @@ window.addEventListener("keydown", (event) => {
 function setLoggedIn(isLoggedIn) {
   document.body.dataset.authenticated = String(isLoggedIn);
   topbarAccountLabel.textContent = isLoggedIn ? "Minha conta" : "Log In/Sign up";
+  testLoginButton.textContent = isLoggedIn ? "Sair" : "Teste login";
+  testLoginButton.setAttribute(
+    "aria-label",
+    isLoggedIn ? "Sair da conta atual" : "Entrar com a conta de teste",
+  );
   document.querySelectorAll("[data-guest-auth]").forEach((button) => {
     button.hidden = isLoggedIn;
   });
@@ -129,10 +150,23 @@ function renderProfile(user) {
   });
   authFootnote.hidden = Boolean(user);
   loggedInUsername.textContent = user ? user.username : "";
-  accountDescription.textContent = user
-    ? "Cole o link do conteúdo para começar sua watch party."
-    : "Entre ou crie sua conta para começar uma watch party. Escolha um serviço no menu e a gente prepara o clima.";
   setLoggedIn(Boolean(user));
+  updateLoggedInPlatformView(Boolean(user));
+}
+
+function updateLoggedInPlatformView(isLoggedIn) {
+  const isHome = document.body.dataset.theme === "home";
+  loggedInPlatformPicker.hidden = !isLoggedIn || !isHome;
+  partyForm.hidden = !isLoggedIn || isHome;
+  partyFootnote.hidden = !isLoggedIn || isHome;
+  loggedInSubtitle.textContent = isHome
+    ? "Escolha uma plataforma para começar sua watch party."
+    : "Cole o link do conteúdo para começar sua watch party.";
+  accountDescription.textContent = isLoggedIn
+    ? isHome
+      ? "Escolha onde quer curtir com sua galera: YouTube, Spotify ou Netflix."
+      : "Cole o link do conteúdo para começar sua watch party."
+    : "Entre ou crie sua conta para começar uma watch party. Escolha um serviço no menu e a gente prepara o clima.";
 }
 
 renderProfile(UserStore.getCurrentUser());
@@ -172,6 +206,7 @@ function resetHome() {
   });
   authPlatformNote.textContent = "";
   createPartyLabel.textContent = "Começar uma watch party";
+  updateLoggedInPlatformView(document.body.dataset.authenticated === "true");
   breadcrumbDivider.hidden = true;
   breadcrumbCurrent.textContent = "";
   breadcrumbCurrent.hidden = true;
@@ -339,6 +374,45 @@ topbarAccountLink.addEventListener("click", (event) => {
   openAccountSettings();
 });
 
+testLoginButton.addEventListener("click", async () => {
+  testLoginFeedback.hidden = true;
+  testLoginFeedback.textContent = "";
+  testLoginButton.disabled = true;
+
+  if (document.body.dataset.authenticated === "true") {
+    try {
+      UserStore.signOut();
+    } catch {
+      testLoginFeedback.textContent = "Não foi possível sair da conta neste navegador. Tente novamente.";
+      testLoginFeedback.hidden = false;
+      testLoginButton.disabled = false;
+      return;
+    }
+
+    window.location.reload();
+    return;
+  }
+
+  try {
+    const user = await UserStore.authenticate(testAccount.email, testAccount.password);
+    if (!user) {
+      await UserStore.createAccount(
+        testAccount.email,
+        testAccount.username,
+        testAccount.password,
+      );
+    }
+
+    window.location.reload();
+  } catch (error) {
+    testLoginFeedback.textContent = error instanceof Error && error.message === "EMAIL_ALREADY_REGISTERED"
+      ? "Já existe uma conta com este e-mail e outra senha neste navegador. O login de teste não foi realizado."
+      : "Não foi possível acessar as contas salvas neste navegador. Tente novamente.";
+    testLoginFeedback.hidden = false;
+    testLoginButton.disabled = false;
+  }
+});
+
 document.querySelector("[data-close-account-settings]").addEventListener("click", () => {
   accountSettingsDialog.close();
 });
@@ -374,10 +448,13 @@ partyForm.addEventListener("submit", (event) => {
     "music.youtube.com",
     "youtu.be",
     "open.spotify.com",
+    "netflix.com",
+    "www.netflix.com",
+    "m.netflix.com",
   ];
 
   if (url.protocol !== "https:" || !supportedHosts.includes(url.hostname)) {
-    error.textContent = "Use um link HTTPS válido do YouTube ou do Spotify.";
+    error.textContent = "Use um link HTTPS válido do YouTube, Spotify ou Netflix.";
     error.hidden = false;
     input.setAttribute("aria-invalid", "true");
     input.focus();
@@ -473,9 +550,21 @@ themeButtons.forEach((button) => {
     breadcrumbCurrent.textContent = platform.name;
     breadcrumbCurrent.hidden = false;
     themeColor.setAttribute("content", platform.color);
+    updateLoggedInPlatformView(document.body.dataset.authenticated === "true");
 
     setMenuOpen(false);
-    menuToggle.focus({ preventScroll: true });
+    if (button.closest("#sidebar")) {
+      menuToggle.focus({ preventScroll: true });
+    }
+  });
+});
+
+document.querySelectorAll("[data-platform-select]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const platformButton = platformNavButtons.get(button.dataset.platformSelect);
+    if (platformButton) {
+      platformButton.click();
+    }
   });
 });
 /* ========================================
@@ -601,9 +690,7 @@ document.querySelector('[data-auth-form="login"]').addEventListener("submit", as
       return;
     }
 
-    renderProfile(user);
-    feedback.textContent = "Login realizado. Sua conta está salva neste navegador.";
-    form.reset();
+    window.location.reload();
   } catch {
     feedback.textContent = "Não foi possível acessar as contas salvas neste navegador. Tente novamente.";
   }
@@ -646,17 +733,7 @@ document.querySelectorAll("[data-account-action]").forEach((button) => {
       return;
     }
 
-    pendingSignup = null;
-    renderProfile(null);
-    profileMenuFeedback.textContent = "";
-    setMenuOpen(false);
-    menuToggle.focus({ preventScroll: true });
-    setAuthView("login", false);
-
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth";
-    accountSection.scrollIntoView({ behavior, block: "start" });
+    window.location.reload();
   });
 });
 /* ========================================

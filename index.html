@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/index.css">
 </head>
 <body data-theme="home" data-authenticated="false">
+  <a class="skip-link" href="#inicio">Pular para o conteúdo principal</a>
   <button class="sidebar-backdrop" type="button" data-menu-close aria-label="Fechar menu" hidden></button>
 
   <aside class="sidebar" id="sidebar" aria-label="Navegação principal" aria-hidden="true" inert>
@@ -87,7 +88,20 @@
     </div>
   </aside>
 
-  <main class="main-content" id="inicio">
+  <aside class="ad-placeholder ad-placeholder-left" aria-label="Publicidade, espaço reservado à esquerda">
+    <span class="ad-placeholder-label">PUBLICIDADE</span>
+    <span class="ad-placeholder-mark" aria-hidden="true">AD</span>
+    <strong>Seu anúncio aqui</strong>
+    <span class="ad-placeholder-note">Espaço reservado</span>
+  </aside>
+  <aside class="ad-placeholder ad-placeholder-right" aria-label="Publicidade, espaço reservado à direita">
+    <span class="ad-placeholder-label">PUBLICIDADE</span>
+    <span class="ad-placeholder-mark" aria-hidden="true">AD</span>
+    <strong>Seu anúncio aqui</strong>
+    <span class="ad-placeholder-note">Espaço reservado</span>
+  </aside>
+
+  <main class="main-content" id="inicio" tabindex="-1">
     <header class="topbar">
       <div class="topbar-start">
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
@@ -99,10 +113,14 @@
           <strong id="breadcrumb-current" hidden></strong>
         </div>
       </div>
-      <a class="topbar-link" id="topbar-account-link" href="#conta" aria-controls="account-settings-dialog">
-        <span id="topbar-account-label">Log In/Sign up</span>
-        <span aria-hidden="true">↘</span>
-      </a>
+      <div class="topbar-actions">
+        <button class="test-login-button" type="button" data-test-login aria-label="Entrar com a conta de teste">Teste login</button>
+        <a class="topbar-link" id="topbar-account-link" href="#conta" aria-controls="account-settings-dialog">
+          <span id="topbar-account-label">Log In/Sign up</span>
+          <span aria-hidden="true">↘</span>
+        </a>
+        <p class="test-login-feedback" data-test-login-feedback role="status" aria-live="polite" hidden></p>
+      </div>
     </header>
 
     <div class="page-content">
@@ -169,17 +187,43 @@
               <span class="auth-mark" aria-hidden="true">✳</span>
               <p class="auth-kicker">VOCÊ ESTÁ LOGADO</p>
               <h3 id="logged-in-title">Vamos começar, <span data-logged-in-username></span>?</h3>
-              <p class="auth-subtitle">Cole o link do conteúdo para começar sua watch party.</p>
+              <p class="auth-subtitle" data-logged-in-subtitle>Escolha uma plataforma para começar sua watch party.</p>
             </div>
-            <form class="auth-form" data-party-form novalidate>
+            <div class="logged-in-platform-picker" data-logged-in-platform-picker hidden>
+              <button class="platform-choice" type="button" data-platform-select="youtube">
+                <span class="platform-choice-icon youtube-choice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/>
+                  </svg>
+                </span>
+                <span class="platform-choice-copy"><strong>YouTube</strong><small>Vídeos para curtir junto</small></span>
+                <span class="platform-choice-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="platform-choice" type="button" data-platform-select="spotify">
+                <span class="platform-choice-icon spotify-choice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0Zm5.5 17.3a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.1-10.55-1.15a.75.75 0 1 1-.33-1.46c4.58-1.05 8.5-.6 11.66 1.33a.75.75 0 0 1 .25 1.03Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.16-2.56-11.98-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.8-.69 13.51 1.6a.94.94 0 0 1 .31 1.29Zm.13-3.4C15.23 8.3 8.8 8.08 5.08 9.21a1.13 1.13 0 1 1-.66-2.15c4.27-1.3 11.37-1.05 15.85 1.61a1.13 1.13 0 0 1-1.17 1.96Z"/>
+                  </svg>
+                </span>
+                <span class="platform-choice-copy"><strong>Spotify</strong><small>Música para ouvir junto</small></span>
+                <span class="platform-choice-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="platform-choice" type="button" data-platform-select="netflix">
+                <span class="platform-choice-icon netflix-choice-icon" aria-hidden="true">N</span>
+                <span class="platform-choice-copy"><strong>Netflix</strong><small>Filmes e séries para assistir</small></span>
+                <span class="platform-choice-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <form class="auth-form" data-party-form hidden novalidate>
               <div class="form-field">
-                <input type="url" name="party-link" placeholder="Cole o link aqui" aria-label="Link para watch party" aria-describedby="party-link-error" required>
-                <small class="field-error" id="party-link-error" data-field-error hidden></small>
+                <label class="visually-hidden" for="party-link">Link para sua watch party</label>
+                <input type="url" id="party-link" name="party-link" placeholder="Cole o link aqui" aria-describedby="party-link-error" required>
+                <small class="field-error" id="party-link-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </div>
               <button class="auth-submit" type="submit">Começar watch party <span aria-hidden="true">↗</span></button>
               <p class="form-feedback" data-party-feedback role="status" aria-live="polite"></p>
             </form>
-            <p class="auth-footnote">O link abre na plataforma correspondente. A sincronização com outras pessoas precisa de uma integração com servidor.</p>
+            <p class="auth-footnote" data-party-footnote hidden>O link abre na plataforma correspondente. A sincronização com outras pessoas precisa de uma integração com servidor.</p>
           </section>
 
           <section class="auth-view" data-auth-view="login" aria-labelledby="login-title">
@@ -197,12 +241,12 @@
               <label class="form-field">
                 <span>E-mail</span>
                 <input type="email" name="email" autocomplete="email" placeholder="voce@email.com" aria-describedby="login-email-error" required>
-                <small class="field-error" id="login-email-error" data-field-error hidden></small>
+                <small class="field-error" id="login-email-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </label>
               <label class="form-field">
                 <span>Senha</span>
                 <input type="password" name="password" autocomplete="current-password" placeholder="Sua senha" aria-describedby="login-password-error" required>
-                <small class="field-error" id="login-password-error" data-field-error hidden></small>
+                <small class="field-error" id="login-password-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </label>
               <button class="text-button forgot-link" type="button" data-auth-open="reset">Esqueci minha senha</button>
               <button class="auth-submit" type="submit">Entrar <span aria-hidden="true">↗</span></button>
@@ -226,17 +270,17 @@
               <label class="form-field">
                 <span>E-mail</span>
                 <input type="email" name="email" autocomplete="email" placeholder="voce@email.com" aria-describedby="signup-email-error" required>
-                <small class="field-error" id="signup-email-error" data-field-error hidden></small>
+                <small class="field-error" id="signup-email-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </label>
               <label class="form-field">
                 <span>Crie uma senha</span>
                 <input type="password" name="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres" minlength="8" aria-describedby="signup-password-error" required>
-                <small class="field-error" id="signup-password-error" data-field-error hidden></small>
+                <small class="field-error" id="signup-password-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </label>
               <label class="form-field">
                 <span>Confirme sua senha</span>
                 <input type="password" name="password-confirm" data-confirm-for="password" autocomplete="new-password" placeholder="Digite a senha novamente" aria-describedby="signup-password-confirm-error" required>
-                <small class="field-error" id="signup-password-confirm-error" data-field-error hidden></small>
+                <small class="field-error" id="signup-password-confirm-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </label>
               <button class="auth-submit" type="submit">Criar conta <span aria-hidden="true">↗</span></button>
               <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
@@ -260,7 +304,7 @@
               <label class="form-field">
                 <span>Nome de usuário</span>
                 <input type="text" name="username" autocomplete="username" placeholder="ex.: mariana.s" minlength="3" maxlength="20" pattern="[A-Za-z0-9._]+" title="Use letras, números, ponto ou sublinhado." aria-describedby="username-error" required>
-                <small class="field-error" id="username-error" data-field-error hidden></small>
+                <small class="field-error" id="username-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </label>
               <button class="auth-submit" type="submit">Salvar usuário <span aria-hidden="true">↗</span></button>
               <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
@@ -283,7 +327,7 @@
               <label class="form-field">
                 <span>E-mail da sua conta</span>
                 <input type="email" name="email" autocomplete="email" placeholder="voce@email.com" aria-describedby="reset-email-error" required>
-                <small class="field-error" id="reset-email-error" data-field-error hidden></small>
+                <small class="field-error" id="reset-email-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
               </label>
               <button class="auth-submit" type="submit">Recuperar senha <span aria-hidden="true">↗</span></button>
               <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
@@ -367,17 +411,17 @@
         <label class="form-field">
           <span>E-mail</span>
           <input type="email" name="email" autocomplete="email" aria-describedby="account-email-error" required>
-          <small class="field-error" id="account-email-error" data-field-error hidden></small>
+          <small class="field-error" id="account-email-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
         </label>
         <label class="form-field">
           <span>Nome de usuário</span>
           <input type="text" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9._]+" title="Use letras, números, ponto ou sublinhado." aria-describedby="account-username-error" required>
-          <small class="field-error" id="account-username-error" data-field-error hidden></small>
+          <small class="field-error" id="account-username-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
         </label>
         <label class="form-field">
           <span>Senha atual</span>
           <input type="password" name="current-password" autocomplete="current-password" aria-describedby="account-current-password-error" required>
-          <small class="field-error" id="account-current-password-error" data-field-error hidden></small>
+          <small class="field-error" id="account-current-password-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
         </label>
         <button class="auth-submit" type="submit">Salvar dados da conta</button>
         <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
@@ -390,17 +434,17 @@
         <label class="form-field">
           <span>Senha atual</span>
           <input type="password" name="current-password" autocomplete="current-password" aria-describedby="change-current-password-error" required>
-          <small class="field-error" id="change-current-password-error" data-field-error hidden></small>
+          <small class="field-error" id="change-current-password-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
         </label>
         <label class="form-field">
           <span>Nova senha</span>
           <input type="password" name="new-password" autocomplete="new-password" minlength="8" aria-describedby="new-password-error" required>
-          <small class="field-error" id="new-password-error" data-field-error hidden></small>
+          <small class="field-error" id="new-password-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
         </label>
         <label class="form-field">
           <span>Confirme a nova senha</span>
           <input type="password" name="new-password-confirm" data-confirm-for="new-password" autocomplete="new-password" aria-describedby="new-password-confirm-error" required>
-          <small class="field-error" id="new-password-confirm-error" data-field-error hidden></small>
+          <small class="field-error" id="new-password-confirm-error" data-field-error aria-live="polite" aria-atomic="true" hidden></small>
         </label>
         <button class="auth-submit" type="submit">Atualizar senha</button>
         <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
