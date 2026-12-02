@@ -1,13 +1,18 @@
 const themeButtons = document.querySelectorAll("[data-theme-choice]");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const accountSection = document.querySelector("#conta");
+const accountDescription = document.querySelector("#account-description");
 const breadcrumbDivider = document.querySelector("#breadcrumb-divider");
 const breadcrumbCurrent = document.querySelector("#breadcrumb-current");
 const breadcrumbHome = document.querySelector("#breadcrumb-home");
 const createPartyLabel = document.querySelector("#create-party-label");
 const topbarAccountLabel = document.querySelector("#topbar-account-label");
+const topbarAccountLink = document.querySelector("#topbar-account-link");
 const authPlatformNote = document.querySelector("#auth-platform-note");
 const authViews = document.querySelectorAll("[data-auth-view]");
+const loggedInView = document.querySelector("[data-logged-in-view]");
+const loggedInUsername = document.querySelector("[data-logged-in-username]");
+const authFootnote = document.querySelector("[data-auth-footnote]");
 const sidebar = document.querySelector("#sidebar");
 const sidebarBrand = sidebar.querySelector(".brand");
 const menuToggle = document.querySelector("#menu-toggle");
@@ -24,6 +29,18 @@ const netflixLinkForm = document.querySelector("#netflix-link-form");
 const netflixUrlInput = document.querySelector("#netflix-url");
 const netflixInviteButton = document.querySelector("#netflix-invite-button");
 const netflixInviteFeedback = document.querySelector("#netflix-invite-feedback");
+const partyForm = document.querySelector("[data-party-form]");
+const profileName = document.querySelector("[data-profile-name]");
+const profileStatus = document.querySelector("[data-profile-status]");
+const profileAvatar = document.querySelector("[data-profile-avatar]");
+const accountCreatedDialog = document.querySelector("#account-created-dialog");
+const createdUsername = document.querySelector("[data-created-username]");
+const createdEmail = document.querySelector("[data-created-email]");
+const accountSettingsDialog = document.querySelector("#account-settings-dialog");
+const accountProfileForm = document.querySelector("[data-account-profile-form]");
+const accountPasswordForm = document.querySelector("[data-account-password-form]");
+let pendingSignup = null;
+let accountSettingsEmail = "";
 let backToTopAnimationFrame = 0;
 let scrollBehaviorBeforeBackToTop = "";
 
@@ -89,9 +106,36 @@ window.addEventListener("keydown", (event) => {
 function setLoggedIn(isLoggedIn) {
   document.body.dataset.authenticated = String(isLoggedIn);
   topbarAccountLabel.textContent = isLoggedIn ? "Minha conta" : "Log In/Sign up";
+  document.querySelectorAll("[data-guest-auth]").forEach((button) => {
+    button.hidden = isLoggedIn;
+  });
+  document.querySelectorAll("[data-account-action]").forEach((button) => {
+    button.hidden = !isLoggedIn;
+  });
+  if (isLoggedIn) {
+    topbarAccountLink.setAttribute("aria-haspopup", "dialog");
+  } else {
+    topbarAccountLink.removeAttribute("aria-haspopup");
+  }
 }
 
-setLoggedIn(document.body.dataset.authenticated === "true");
+function renderProfile(user) {
+  profileName.textContent = user ? user.username : "Visitante";
+  profileStatus.textContent = user ? user.email : "Que bom ter você aqui";
+  profileAvatar.textContent = user ? user.username.charAt(0).toUpperCase() : "V";
+  loggedInView.hidden = !user;
+  authViews.forEach((view) => {
+    view.hidden = Boolean(user) || view.dataset.authView !== "login";
+  });
+  authFootnote.hidden = Boolean(user);
+  loggedInUsername.textContent = user ? user.username : "";
+  accountDescription.textContent = user
+    ? "Cole o link do conteúdo para começar sua watch party."
+    : "Entre ou crie sua conta para começar uma watch party. Escolha um serviço no menu e a gente prepara o clima.";
+  setLoggedIn(Boolean(user));
+}
+
+renderProfile(UserStore.getCurrentUser());
 
 function setMenuOpen(isOpen) {
   document.body.classList.toggle("menu-open", isOpen);
@@ -139,15 +183,15 @@ function validateField(input) {
 
   if (input.required && input.value.length === 0) {
     message = "Este campo é obrigatório.";
-  } else if (input.type === "email" && input.validity.typeMismatch) {
-    message = "Informe um e-mail válido.";
+  } else if (input.validity.typeMismatch) {
+    message = input.type === "email" ? "Informe um e-mail válido." : "Informe um link válido.";
   } else if (input.minLength > 0 && input.value.length > 0 && input.value.length < input.minLength) {
     message = `Informe pelo menos ${input.minLength} caracteres.`;
   } else if (input.validity.patternMismatch) {
     message = input.title || "O formato informado não é válido.";
   } else if (
-    input.name === "password-confirm"
-    && input.value !== signupForm.elements.namedItem("password").value
+    input.dataset.confirmFor
+    && input.value !== input.form.elements.namedItem(input.dataset.confirmFor).value
   ) {
     message = "As senhas precisam ser iguais.";
   }
@@ -169,19 +213,20 @@ function validateForm(form) {
   return isValid;
 }
 
-document.querySelectorAll(".auth-form input").forEach((input) => {
+document.querySelectorAll(".auth-form input, .account-settings-form input, .account-password-form input").forEach((input) => {
   input.addEventListener("input", () => {
     if (input.getAttribute("aria-invalid") === "true") {
       validateField(input);
     }
 
-    if (
-      input.form === signupForm
-      && input.name === "password"
-      && signupForm.elements.namedItem("password-confirm").getAttribute("aria-invalid") === "true"
-    ) {
-      validateField(signupForm.elements.namedItem("password-confirm"));
-    }
+    input.form.querySelectorAll("[data-confirm-for]").forEach((confirmationInput) => {
+      if (
+        confirmationInput.dataset.confirmFor === input.name
+        && confirmationInput.getAttribute("aria-invalid") === "true"
+      ) {
+        validateField(confirmationInput);
+      }
+    });
   });
 });
 
@@ -213,7 +258,10 @@ document.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (profileDropdown.hidden === false) {
+  if (accountSettingsDialog.open) {
+    event.preventDefault();
+    accountSettingsDialog.close();
+  } else if (profileDropdown.hidden === false) {
     profileDropdown.hidden = true;
     profileMenuButton.setAttribute("aria-expanded", "false");
     profileMenuButton.focus({ preventScroll: true });
@@ -230,15 +278,186 @@ profileMenuButton.addEventListener("click", () => {
   profileMenuFeedback.textContent = "";
 });
 
+document.querySelectorAll("[data-guest-auth]").forEach((button) => {
+  button.addEventListener("click", () => {
+    setMenuOpen(false);
+    menuToggle.focus({ preventScroll: true });
+    setAuthView(button.dataset.guestAuth, true);
+    accountSection.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  });
+});
+
+function clearFormState(form) {
+  form.reset();
+  form.querySelectorAll("[data-field-error]").forEach((error) => {
+    error.textContent = "";
+    error.hidden = true;
+  });
+  form.querySelectorAll("input").forEach((input) => {
+    input.removeAttribute("aria-invalid");
+  });
+  form.querySelector("[data-form-feedback]").textContent = "";
+}
+
+function openAccountSettings() {
+  clearFormState(accountProfileForm);
+  clearFormState(accountPasswordForm);
+
+  let user;
+  try {
+    user = UserStore.getCurrentUser();
+  } catch {
+    accountProfileForm.querySelector("[data-form-feedback]").textContent =
+      "Não foi possível carregar os dados da conta neste navegador.";
+    accountSettingsDialog.showModal();
+    return;
+  }
+
+  if (!user) {
+    renderProfile(null);
+    setAuthView("login", false);
+    return;
+  }
+
+  accountSettingsEmail = user.email;
+  accountProfileForm.elements.namedItem("email").value = user.email;
+  accountProfileForm.elements.namedItem("username").value = user.username;
+  accountSettingsDialog.showModal();
+}
+
+topbarAccountLink.addEventListener("click", (event) => {
+  if (document.body.dataset.authenticated !== "true") {
+    return;
+  }
+
+  event.preventDefault();
+  openAccountSettings();
+});
+
+document.querySelector("[data-close-account-settings]").addEventListener("click", () => {
+  accountSettingsDialog.close();
+});
+
+accountSettingsDialog.addEventListener("close", () => {
+  clearFormState(accountProfileForm);
+  clearFormState(accountPasswordForm);
+  accountSettingsEmail = "";
+});
+
+document.querySelector("[data-close-account-created]").addEventListener("click", () => {
+  accountCreatedDialog.close();
+});
+
+accountCreatedDialog.addEventListener("close", () => {
+  window.location.reload();
+});
+
+partyForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!validateForm(partyForm)) {
+    return;
+  }
+
+  const input = partyForm.elements.namedItem("party-link");
+  const error = partyForm.querySelector("[data-field-error]");
+  const feedback = partyForm.querySelector("[data-party-feedback]");
+  const url = new URL(input.value.trim());
+  const supportedHosts = [
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "music.youtube.com",
+    "youtu.be",
+    "open.spotify.com",
+  ];
+
+  if (url.protocol !== "https:" || !supportedHosts.includes(url.hostname)) {
+    error.textContent = "Use um link HTTPS válido do YouTube ou do Spotify.";
+    error.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
+    feedback.textContent = "";
+    return;
+  }
+
+  error.textContent = "";
+  error.hidden = true;
+  input.setAttribute("aria-invalid", "false");
+  window.open(url.href, "_blank", "noopener,noreferrer");
+  feedback.textContent =
+    "O link foi aberto em outra aba. Para assistir ou ouvir em sincronia com convidados, é necessária uma integração com servidor.";
+});
+
+function accountErrorMessage(error) {
+  const messages = {
+    EMAIL_ALREADY_REGISTERED: "Este e-mail já está associado a outra conta.",
+    INVALID_EMAIL: "Informe um e-mail válido.",
+    INVALID_USERNAME: "Use um nome de usuário com 3 a 20 letras, números, pontos ou sublinhados.",
+    INVALID_PASSWORD: "A senha atual está incorreta.",
+    PASSWORD_TOO_SHORT: "A nova senha precisa ter pelo menos 8 caracteres.",
+    USER_NOT_FOUND: "A conta não foi encontrada. Entre novamente para continuar.",
+  };
+  return messages[error.message] || "Não foi possível salvar as alterações. Tente novamente.";
+}
+
+accountProfileForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!validateForm(accountProfileForm)) {
+    return;
+  }
+
+  const feedback = accountProfileForm.querySelector("[data-form-feedback]");
+  try {
+    const user = await UserStore.updateProfile(
+      accountSettingsEmail,
+      accountProfileForm.elements.namedItem("current-password").value,
+      accountProfileForm.elements.namedItem("email").value,
+      accountProfileForm.elements.namedItem("username").value,
+    );
+    accountSettingsEmail = user.email;
+    renderProfile(user);
+    accountProfileForm.elements.namedItem("current-password").value = "";
+    feedback.textContent = "E-mail e nome de usuário atualizados.";
+  } catch (error) {
+    feedback.textContent = accountErrorMessage(error);
+  }
+});
+
+accountPasswordForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!validateForm(accountPasswordForm)) {
+    return;
+  }
+
+  const feedback = accountPasswordForm.querySelector("[data-form-feedback]");
+  try {
+    await UserStore.changePassword(
+      accountSettingsEmail,
+      accountPasswordForm.elements.namedItem("current-password").value,
+      accountPasswordForm.elements.namedItem("new-password").value,
+    );
+    clearFormState(accountPasswordForm);
+    feedback.textContent = "Sua senha foi alterada.";
+  } catch (error) {
+    feedback.textContent = accountErrorMessage(error);
+  }
+});
+
 themeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const theme = button.dataset.themeChoice;
 
-const platform = {
-  youtube: "YouTube",
-  spotify: "Spotify",
-  netflix: "Netflix"
-}[theme];
+    const platformOptions = {
+      youtube: { name: "YouTube", color: "#f1f3f5" },
+      spotify: { name: "Spotify", color: "#edf5ef" },
+      netflix: { name: "Netflix", color: "#141414" },
+    };
+    const platform = platformOptions[theme];
 
     document.body.dataset.theme = theme;
     netflixRoom.hidden = theme !== "netflix";
@@ -248,12 +467,12 @@ const platform = {
       option.setAttribute("aria-pressed", String(isSelected));
     });
 
-    authPlatformNote.textContent = `Pronto para criar sua sala no ${platform}.`;
-    createPartyLabel.textContent = `Começar uma watch party no ${platform}`;
+    authPlatformNote.textContent = `Pronto para criar sua sala no ${platform.name}.`;
+    createPartyLabel.textContent = `Começar uma watch party no ${platform.name}`;
     breadcrumbDivider.hidden = false;
-    breadcrumbCurrent.textContent = platform;
+    breadcrumbCurrent.textContent = platform.name;
     breadcrumbCurrent.hidden = false;
-    themeColor.setAttribute("content", "#f4f1fa");
+    themeColor.setAttribute("content", platform.color);
 
     setMenuOpen(false);
     menuToggle.focus({ preventScroll: true });
@@ -315,6 +534,12 @@ netflixInviteButton.addEventListener("click", async () => {
   }
 });
 
+document.querySelectorAll("[data-auth-open]").forEach((button) => {
+  button.addEventListener("click", () => {
+    setAuthView(button.dataset.authOpen, true);
+  });
+});
+
 signupForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
@@ -322,63 +547,107 @@ signupForm.addEventListener("submit", (event) => {
     return;
   }
 
+  pendingSignup = {
+    email: signupForm.elements.namedItem("email").value.trim(),
+    password: signupForm.elements.namedItem("password").value,
+  };
   signupForm.reset();
   setAuthView("username", true);
 });
 
-usernameForm.addEventListener("submit", (event) => {
+usernameForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!validateForm(usernameForm)) {
+  if (!validateForm(usernameForm) || !pendingSignup) {
     return;
   }
 
   const username = usernameForm.elements.namedItem("username").value.trim();
   const feedback = usernameForm.querySelector("[data-form-feedback]");
-  const profileName = document.querySelector("[data-profile-name]");
-  const profileStatus = document.querySelector("[data-profile-status]");
-  const profileAvatar = document.querySelector("[data-profile-avatar]");
-
-  profileName.textContent = username;
-  profileStatus.textContent = "Prévia local — não conectado";
-  profileAvatar.textContent = username.charAt(0).toUpperCase();
-  feedback.textContent =
-    "Nome escolhido nesta prévia. Nenhum dado foi enviado ou salvo: a conta depende da integração com o servidor.";
+  try {
+    const user = await UserStore.createAccount(
+      pendingSignup.email,
+      username,
+      pendingSignup.password,
+    );
+    pendingSignup = null;
+    usernameForm.reset();
+    renderProfile(user);
+    feedback.textContent = "Conta criada e salva neste navegador. Você entrou na sua conta.";
+    createdUsername.textContent = user.username;
+    createdEmail.textContent = user.email;
+    accountCreatedDialog.showModal();
+  } catch (error) {
+    feedback.textContent = error.message === "EMAIL_ALREADY_REGISTERED"
+      ? "Já existe uma conta com este e-mail. Entre ou use outro endereço."
+      : "Não foi possível salvar a conta neste navegador. Tente novamente.";
+  }
 });
 
-document.querySelectorAll('[data-auth-form="login"], [data-auth-form="reset"]').forEach((form) => {
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!validateForm(form)) {
+document.querySelector('[data-auth-form="login"]').addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!validateForm(form)) {
+    return;
+  }
+
+  const feedback = form.querySelector("[data-form-feedback]");
+  try {
+    const user = await UserStore.authenticate(
+      form.elements.namedItem("email").value,
+      form.elements.namedItem("password").value,
+    );
+    if (!user) {
+      feedback.textContent = "E-mail ou senha incorretos. Confira seus dados ou crie uma conta neste navegador.";
       return;
     }
 
-    const feedback = form.querySelector("[data-form-feedback]");
+    renderProfile(user);
+    feedback.textContent = "Login realizado. Sua conta está salva neste navegador.";
+    form.reset();
+  } catch {
+    feedback.textContent = "Não foi possível acessar as contas salvas neste navegador. Tente novamente.";
+  }
+});
 
-    feedback.textContent =
-      form.dataset.authForm === "reset"
-        ? "A recuperação de senha ainda não está conectada ao servidor. Nenhum e-mail foi enviado."
-        : "A autenticação ainda não está conectada ao servidor. Nenhum dado foi enviado.";
-  });
+document.querySelector('[data-auth-form="reset"]').addEventListener("submit", (event) => {
+  const form = event.currentTarget;
+  event.preventDefault();
+  if (!validateForm(form)) {
+    return;
+  }
+
+  form.querySelector("[data-form-feedback]").textContent =
+    "A recuperação de senha precisa de um servidor de e-mail e não está disponível nesta versão local.";
 });
 
 document.querySelectorAll("[data-account-action]").forEach((button) => {
   button.addEventListener("click", () => {
     const action = button.dataset.accountAction;
     const messages = {
-      settings: "As configurações da conta estarão disponíveis após a integração com o servidor.",
       privacy: "As opções de privacidade estarão disponíveis após a integração com o servidor.",
       notifications: "As preferências de notificação estarão disponíveis em breve.",
     };
+
+    if (action === "settings") {
+      setMenuOpen(false);
+      openAccountSettings();
+      return;
+    }
 
     if (action !== "signout") {
       profileMenuFeedback.textContent = messages[action];
       return;
     }
 
-    document.querySelector("[data-profile-name]").textContent = "Visitante";
-    document.querySelector("[data-profile-status]").textContent = "Que bom ter você aqui";
-    document.querySelector("[data-profile-avatar]").textContent = "V";
-    setLoggedIn(false);
+    try {
+      UserStore.signOut();
+    } catch {
+      profileMenuFeedback.textContent = "Não foi possível sair da conta neste navegador. Tente novamente.";
+      return;
+    }
+
+    pendingSignup = null;
+    renderProfile(null);
     profileMenuFeedback.textContent = "";
     setMenuOpen(false);
     menuToggle.focus({ preventScroll: true });

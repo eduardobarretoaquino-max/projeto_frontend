@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4f0ea">
+  <meta name="theme-color" content="#f4f1fa">
   <meta name="description" content="Crie uma sala, convide sua galera e assistam a vídeos ou ouçam música juntos.">
   <title>Junto — sua sala, sua galera</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,11 +76,13 @@
       <span class="profile-copy"><strong data-profile-name>Visitante</strong><small data-profile-status>Que bom ter você aqui</small></span>
       <button class="profile-menu" id="profile-menu-button" type="button" aria-label="Opções da conta" aria-controls="profile-dropdown" aria-expanded="false">···</button>
       <div class="profile-dropdown" id="profile-dropdown" hidden>
-        <button type="button" data-account-action="settings">Configurações da conta</button>
-        <button type="button" data-account-action="privacy">Privacidade e segurança</button>
-        <button type="button" data-account-action="notifications">Notificações</button>
+        <button type="button" data-guest-auth="signup">Criar conta</button>
+        <button type="button" data-guest-auth="login">Entrar</button>
+        <button type="button" data-account-action="settings" hidden>Configurações da conta</button>
+        <button type="button" data-account-action="privacy" hidden>Privacidade e segurança</button>
+        <button type="button" data-account-action="notifications" hidden>Notificações</button>
         <p class="profile-menu-feedback" role="status" aria-live="polite"></p>
-        <button class="signout-button" type="button" data-account-action="signout">Sair da conta</button>
+        <button class="signout-button" type="button" data-account-action="signout" hidden>Sair da conta</button>
       </div>
     </div>
   </aside>
@@ -97,7 +99,7 @@
           <strong id="breadcrumb-current" hidden></strong>
         </div>
       </div>
-      <a class="topbar-link" id="topbar-account-link" href="#conta">
+      <a class="topbar-link" id="topbar-account-link" href="#conta" aria-controls="account-settings-dialog">
         <span id="topbar-account-label">Log In/Sign up</span>
         <span aria-hidden="true">↘</span>
       </a>
@@ -154,7 +156,7 @@
         <div class="account-copy">
           <p class="eyebrow"><span class="eyebrow-dot"></span> SUA PRÓXIMA SALA COMEÇA AQUI</p>
           <h2 id="account-title">Mais perto de quem você gosta.</h2>
-          <p>Entre ou crie sua conta para começar uma watch party. Escolha um serviço no menu e a gente prepara o clima.</p>
+          <p id="account-description">Entre ou crie sua conta para começar uma watch party. Escolha um serviço no menu e a gente prepara o clima.</p>
           <div class="account-platform">
             <span class="account-platform-icon" aria-hidden="true">✳</span>
             <span id="auth-platform-note"></span>
@@ -162,6 +164,24 @@
         </div>
 
         <div class="auth-panel">
+          <section class="logged-in-view" data-logged-in-view aria-labelledby="logged-in-title" hidden>
+            <div class="auth-heading">
+              <span class="auth-mark" aria-hidden="true">✳</span>
+              <p class="auth-kicker">VOCÊ ESTÁ LOGADO</p>
+              <h3 id="logged-in-title">Vamos começar, <span data-logged-in-username></span>?</h3>
+              <p class="auth-subtitle">Cole o link do conteúdo para começar sua watch party.</p>
+            </div>
+            <form class="auth-form" data-party-form novalidate>
+              <div class="form-field">
+                <input type="url" name="party-link" placeholder="Cole o link aqui" aria-label="Link para watch party" aria-describedby="party-link-error" required>
+                <small class="field-error" id="party-link-error" data-field-error hidden></small>
+              </div>
+              <button class="auth-submit" type="submit">Começar watch party <span aria-hidden="true">↗</span></button>
+              <p class="form-feedback" data-party-feedback role="status" aria-live="polite"></p>
+            </form>
+            <p class="auth-footnote">O link abre na plataforma correspondente. A sincronização com outras pessoas precisa de uma integração com servidor.</p>
+          </section>
+
           <section class="auth-view" data-auth-view="login" aria-labelledby="login-title">
             <div class="auth-heading">
               <span class="auth-mark" aria-hidden="true">
@@ -215,7 +235,7 @@
               </label>
               <label class="form-field">
                 <span>Confirme sua senha</span>
-                <input type="password" name="password-confirm" autocomplete="new-password" placeholder="Digite a senha novamente" aria-describedby="signup-password-confirm-error" required>
+                <input type="password" name="password-confirm" data-confirm-for="password" autocomplete="new-password" placeholder="Digite a senha novamente" aria-describedby="signup-password-confirm-error" required>
                 <small class="field-error" id="signup-password-confirm-error" data-field-error hidden></small>
               </label>
               <button class="auth-submit" type="submit">Criar conta <span aria-hidden="true">↗</span></button>
@@ -245,7 +265,7 @@
               <button class="auth-submit" type="submit">Salvar usuário <span aria-hidden="true">↗</span></button>
               <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
             </form>
-            <p class="auth-footnote">Prévia do cadastro: a conta só será criada e salva quando a integração com o servidor estiver disponível.</p>
+            <p class="auth-footnote">Esta demonstração salva sua conta apenas neste navegador; ela não é enviada a um servidor.</p>
           </section>
 
           <section class="auth-view" data-auth-view="reset" aria-labelledby="reset-title" hidden>
@@ -270,7 +290,7 @@
             </form>
             <p class="auth-switch"><button class="text-button" type="button" data-auth-open="login">← Voltar para entrar</button></p>
           </section>
-          <p class="auth-footnote">Ao continuar, você concorda com nossos termos de uso e política de privacidade.</p>
+          <p class="auth-footnote" data-auth-footnote>Ao continuar, você concorda com nossos termos de uso e política de privacidade.</p>
         </div>
       </section>
       <section class="netflix-room" id="sala-netflix" hidden aria-labelledby="netflix-room-title">
@@ -319,6 +339,75 @@
       <path d="m6 14 6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </button>
+  <dialog class="account-created-dialog" id="account-created-dialog" aria-labelledby="account-created-title" aria-describedby="account-created-description">
+    <span class="account-created-mark" aria-hidden="true">✓</span>
+    <h2 id="account-created-title">Conta criada com sucesso!</h2>
+    <p id="account-created-description">Sua conta foi salva neste navegador. Confira seus dados:</p>
+    <dl class="account-created-details">
+      <div>
+        <dt>Nome de usuário</dt>
+        <dd data-created-username></dd>
+      </div>
+      <div>
+        <dt>E-mail</dt>
+        <dd data-created-email></dd>
+      </div>
+    </dl>
+    <button class="auth-submit" type="button" data-close-account-created>Continuar</button>
+  </dialog>
+  <dialog class="account-settings-dialog" id="account-settings-dialog" aria-labelledby="account-settings-title">
+    <button class="account-settings-close" type="button" data-close-account-settings aria-label="Fechar configurações">×</button>
+    <p class="auth-kicker">MINHA CONTA</p>
+    <h2 id="account-settings-title">Configurações da conta</h2>
+
+    <section class="account-settings-section" aria-labelledby="account-profile-title">
+      <h3 id="account-profile-title">E-mail e nome de usuário</h3>
+      <p class="account-settings-description">Confira seus dados ou atualize-os. Confirme sua senha atual para salvar.</p>
+      <form class="account-settings-form" data-account-profile-form novalidate>
+        <label class="form-field">
+          <span>E-mail</span>
+          <input type="email" name="email" autocomplete="email" aria-describedby="account-email-error" required>
+          <small class="field-error" id="account-email-error" data-field-error hidden></small>
+        </label>
+        <label class="form-field">
+          <span>Nome de usuário</span>
+          <input type="text" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9._]+" title="Use letras, números, ponto ou sublinhado." aria-describedby="account-username-error" required>
+          <small class="field-error" id="account-username-error" data-field-error hidden></small>
+        </label>
+        <label class="form-field">
+          <span>Senha atual</span>
+          <input type="password" name="current-password" autocomplete="current-password" aria-describedby="account-current-password-error" required>
+          <small class="field-error" id="account-current-password-error" data-field-error hidden></small>
+        </label>
+        <button class="auth-submit" type="submit">Salvar dados da conta</button>
+        <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="account-settings-section" aria-labelledby="account-password-title">
+      <h3 id="account-password-title">Alterar senha</h3>
+      <form class="account-password-form" data-account-password-form novalidate>
+        <label class="form-field">
+          <span>Senha atual</span>
+          <input type="password" name="current-password" autocomplete="current-password" aria-describedby="change-current-password-error" required>
+          <small class="field-error" id="change-current-password-error" data-field-error hidden></small>
+        </label>
+        <label class="form-field">
+          <span>Nova senha</span>
+          <input type="password" name="new-password" autocomplete="new-password" minlength="8" aria-describedby="new-password-error" required>
+          <small class="field-error" id="new-password-error" data-field-error hidden></small>
+        </label>
+        <label class="form-field">
+          <span>Confirme a nova senha</span>
+          <input type="password" name="new-password-confirm" data-confirm-for="new-password" autocomplete="new-password" aria-describedby="new-password-confirm-error" required>
+          <small class="field-error" id="new-password-confirm-error" data-field-error hidden></small>
+        </label>
+        <button class="auth-submit" type="submit">Atualizar senha</button>
+        <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </dialog>
+  <script src="js/user-store.js" defer></script>
   <script src="js/index.js" defer></script>
 </body>
 </html>
